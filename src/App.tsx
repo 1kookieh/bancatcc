@@ -1,7 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import RotaProtegida from './components/RotaProtegida';
 import { useAuth } from './hooks/useAuth';
 import LayoutPrincipal from './layouts/LayoutPrincipal';
 import Login from './pages/Login';
+import Salas from './pages/Salas';
 import { ROTA_INICIAL } from './utils/menus';
 
 function Inicio() {
@@ -15,6 +17,9 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route element={<LayoutPrincipal />}>
         <Route path="/" element={<Inicio />} />
+        <Route element={<RotaProtegida perfis={['COORDENADOR']} />}>
+          <Route path="/salas" element={<Salas />} />
+        </Route>
       </Route>
       <Route path="*" element={<Inicio />} />
     </Routes>
