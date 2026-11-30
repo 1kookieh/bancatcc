@@ -3,6 +3,7 @@ import RotaProtegida from './components/RotaProtegida';
 import { useAuth } from './hooks/useAuth';
 import LayoutPrincipal from './layouts/LayoutPrincipal';
 import Login from './pages/Login';
+import Periodos from './pages/Periodos';
 import Salas from './pages/Salas';
 import { ROTA_INICIAL } from './utils/menus';
 
@@ -19,6 +20,7 @@ export default function App() {
         <Route path="/" element={<Inicio />} />
         <Route element={<RotaProtegida perfis={['COORDENADOR']} />}>
           <Route path="/salas" element={<Salas />} />
+          <Route path="/periodos" element={<Periodos />} />
         </Route>
       </Route>
       <Route path="*" element={<Inicio />} />
