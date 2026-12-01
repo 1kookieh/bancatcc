@@ -4,6 +4,7 @@ import { useAuth } from './hooks/useAuth';
 import LayoutPrincipal from './layouts/LayoutPrincipal';
 import Login from './pages/Login';
 import Periodos from './pages/Periodos';
+import Professores from './pages/Professores';
 import Salas from './pages/Salas';
 import { ROTA_INICIAL } from './utils/menus';
 
@@ -21,6 +22,7 @@ export default function App() {
         <Route element={<RotaProtegida perfis={['COORDENADOR']} />}>
           <Route path="/salas" element={<Salas />} />
           <Route path="/periodos" element={<Periodos />} />
+          <Route path="/professores" element={<Professores />} />
         </Route>
       </Route>
       <Route path="*" element={<Inicio />} />
