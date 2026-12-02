@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import RotaProtegida from './components/RotaProtegida';
 import { useAuth } from './hooks/useAuth';
 import LayoutPrincipal from './layouts/LayoutPrincipal';
+import CadastroTcc from './pages/CadastroTcc';
 import Login from './pages/Login';
 import Periodos from './pages/Periodos';
 import Professores from './pages/Professores';
@@ -19,6 +20,9 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route element={<LayoutPrincipal />}>
         <Route path="/" element={<Inicio />} />
+        <Route element={<RotaProtegida perfis={['ALUNO']} />}>
+          <Route path="/aluno/tcc" element={<CadastroTcc />} />
+        </Route>
         <Route element={<RotaProtegida perfis={['COORDENADOR']} />}>
           <Route path="/salas" element={<Salas />} />
           <Route path="/periodos" element={<Periodos />} />
