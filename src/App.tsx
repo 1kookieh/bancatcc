@@ -3,6 +3,7 @@ import RotaProtegida from './components/RotaProtegida';
 import { useAuth } from './hooks/useAuth';
 import LayoutPrincipal from './layouts/LayoutPrincipal';
 import CadastroTcc from './pages/CadastroTcc';
+import EnvioPdf from './pages/EnvioPdf';
 import Login from './pages/Login';
 import Periodos from './pages/Periodos';
 import Professores from './pages/Professores';
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/" element={<Inicio />} />
         <Route element={<RotaProtegida perfis={['ALUNO']} />}>
           <Route path="/aluno/tcc" element={<CadastroTcc />} />
+          <Route path="/aluno/pdf" element={<EnvioPdf />} />
         </Route>
         <Route element={<RotaProtegida perfis={['COORDENADOR']} />}>
           <Route path="/salas" element={<Salas />} />
