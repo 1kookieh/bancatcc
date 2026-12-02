@@ -6,6 +6,11 @@ body {
   min-height: calc(100vh - 56px);
 }
 
+.layout main {
+  flex: 1;
+  min-width: 0;
+}
+
 .sidebar {
   width: 100%;
   flex-shrink: 0;
