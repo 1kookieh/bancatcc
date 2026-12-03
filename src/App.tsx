@@ -9,6 +9,7 @@ import Login from './pages/Login';
 import Periodos from './pages/Periodos';
 import Professores from './pages/Professores';
 import Salas from './pages/Salas';
+import SolicitarBanca from './pages/SolicitarBanca';
 import { ROTA_INICIAL } from './utils/menus';
 
 function Inicio() {
@@ -25,6 +26,7 @@ export default function App() {
         <Route element={<RotaProtegida perfis={['ALUNO']} />}>
           <Route path="/aluno/tcc" element={<CadastroTcc />} />
           <Route path="/aluno/pdf" element={<EnvioPdf />} />
+          <Route path="/aluno/banca" element={<SolicitarBanca />} />
         </Route>
         <Route element={<RotaProtegida perfis={['PROFESSOR']} />}>
           <Route path="/professor/orientacoes" element={<AprovacaoPdf />} />
