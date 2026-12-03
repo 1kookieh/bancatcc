@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import Alert from '../components/Alert';
 import type { Feedback } from '../components/Alert';
 import Badge from '../components/Badge';
@@ -103,6 +103,8 @@ export default function AvaliacaoBanca() {
                   {minha.exigeCorrecoes ? 'Você exigiu correções. ' : ''}Registrada em {formatarDataHora(minha.registradaEm)}.
                 </p>
               </>
+            ) : membro.papel === 'SUPLENTE' ? (
+              <Alert variant="info">O suplente não registra avaliação.</Alert>
             ) : banca.status !== 'CONFIRMADA' ? (
               <Alert variant="info">A banca precisa estar confirmada para receber avaliações.</Alert>
             ) : (
@@ -118,7 +120,7 @@ export default function AvaliacaoBanca() {
       </div>
       {realizada && (
         <div className="mt-3">
-          <Card title="Resultado da banca" acao={<Link to={`/bancas/${banca.id}/ata`} className="btn btn-sm btn-outline-primary">Ver ata</Link>}>
+          <Card title="Resultado da banca">
             <Table
               data={linhas}
               columns={[
