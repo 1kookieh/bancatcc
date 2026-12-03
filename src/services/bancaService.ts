@@ -62,6 +62,10 @@ export const bancaService = {
   },
 
   async solicitar({ banca, membros }: SolicitacaoBanca): Promise<Banca> {
+    const tcc = await tccService.buscarPorId(banca.tccId);
+    if (tcc.status !== 'APTO_BANCA') throw new Error('Só é possível solicitar banca para um TCC apto.');
+    const professores = membros.map((m) => m.professorId);
+    if (new Set(professores).size !== professores.length) throw new Error('Um professor não pode ocupar dois papéis na mesma banca.');
     await this.validarAgendamento(banca);
     const criada = await crud.criar({ ...banca, salaId: usaSala(banca.modalidade) ? banca.salaId : null });
     for (const m of membros) {
@@ -92,6 +96,7 @@ export const bancaService = {
     membro: MembroBanca,
     dados: Pick<NovaAvaliacao, 'nota' | 'parecer' | 'exigeCorrecoes'>,
   ): Promise<void> {
+    if (membro.papel === 'SUPLENTE') throw new Error('O suplente não registra avaliação.');
     const banca = await crud.buscarPorId(membro.bancaId);
     if (banca.status !== 'CONFIRMADA') {
       throw new Error('A banca precisa estar confirmada para receber avaliações.');
