@@ -34,11 +34,26 @@ npm run dev
 
 A API fica em http://localhost:3001 e a aplicação em http://localhost:5173. Para conferir se o projeto compila, use `npm run build`.
 
-## Usuários de teste
+## Primeiro acesso e fluxo de uso
 
-Todos os usuários têm a senha `123`.
+O `db.json` começa com um único coordenador (Helena) e um curso. Todo o resto é criado pelas telas. A senha da coordenadora é `123`.
 
-| Perfil | E-mails |
+| Perfil | E-mail |
+| --- | --- |
+| Coordenador | helena@univ.edu.br |
+
+O fluxo para testar do zero:
+
+1. A coordenadora entra e cadastra o período letivo, a turma (vinculada a um curso e a um período) e as salas. Cursos novos também são cadastrados por ela.
+2. Alunos e professores criam a conta em "Criar conta de aluno ou professor", na tela de login. O aluno escolhe a turma e já pode entrar. O professor fica inativo até a coordenadora liberar o acesso no botão "Ativar" da tela Professores.
+3. A coordenadora também pode cadastrar professores direto, em Professores, e desativar alunos em Alunos.
+4. A partir daí vale o fluxo do TCC: o aluno cadastra o trabalho e envia o PDF, o orientador aprova, o aluno solicita a banca, a coordenadora confirma e os membros avaliam.
+
+Só existe um coordenador. O cadastro pela tela de login aceita apenas aluno e professor, e o serviço de usuários recusa a criação de um segundo coordenador.
+
+Para ver o sistema já com dados (alunos, professores, TCCs e bancas), use `npm run api:exemplo` no lugar de `npm run api`. Ele sobe a API sobre o `db.exemplo.json`. Todos os usuários do exemplo têm a senha `123`.
+
+| Perfil | E-mails do exemplo |
 | --- | --- |
 | Aluno | ana@univ.edu.br, bruno@univ.edu.br, clara@univ.edu.br |
 | Professor | carlos@univ.edu.br, marina@univ.edu.br, roberto@univ.edu.br, paula@univ.edu.br |
@@ -49,7 +64,8 @@ Todos os usuários têm a senha `123`.
 
 ```
 bancatcc/
-├── db.json            dados de teste, uma coleção por entidade do MER
+├── db.json            banco inicial: só a coordenadora e um curso
+├── db.exemplo.json    banco com dados de teste (npm run api:exemplo)
 ├── exemplos/          PDF de exemplo para testar o envio
 └── src/
     ├── components/    componentes reutilizáveis (Button, Input, Table, Modal...)
@@ -68,8 +84,10 @@ bancatcc/
 | --- | --- | --- |
 | RF01 | Login | Valida e-mail e senha em `/usuarios` e redireciona conforme o perfil. |
 | RF02 | Manter salas | CRUD completo. |
+| Extra | Cursos, turmas e alunos | A coordenadora mantém cursos e turmas e ativa ou desativa alunos. A coleção `turmas` não está no MER do enunciado. |
+| Extra | Cadastro pelo login | Aluno e professor criam a conta em `/cadastro`. |
 | RF03 | Manter períodos letivos | CRUD com a janela de agendamento e os prazos de envio. |
-| RF04 | Manter professores | CRUD com titulação e marcação de membro externo. |
+| RF04 | Manter professores | CRUD com titulação e marcação de membro externo. Professores que se cadastram sozinhos são liberados pela coordenadora. |
 | RF05 | Cadastrar TCC | Título, resumo, palavras-chave, orientador e coorientador opcional. |
 | RF06 | Enviar PDF | Formulário que registra uma nova versão em `/arquivos`. |
 | RF07 | Validar arquivo | Aceita só PDF de até 20 MB e mostra a mensagem de erro. |
