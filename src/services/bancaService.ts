@@ -12,6 +12,9 @@ import { membroBancaService } from './membroBancaService';
 import { tccService } from './tccService';
 
 const crud = criarCrud<Banca, NovaBanca>('bancas');
+/** O JSON Server apaga documentos com chave estrangeira nula, então salaId só vai quando existe. */
+const comSala = (d: { modalidade: ModalidadeBanca; salaId?: number }) =>
+  usaSala(d.modalidade) && d.salaId ? { salaId: d.salaId } : {};
 const EXPANDIR = '_expand=tcc&_expand=sala&_embed=membrosBanca';
 
 export interface BancaDetalhada extends Banca {
@@ -24,7 +27,7 @@ export interface AgendamentoBanca {
   dataHoraInicio: string;
   duracaoMinutos: number;
   modalidade: ModalidadeBanca;
-  salaId: number | null;
+  salaId?: number;
   linkRemoto?: string;
 }
 
@@ -67,7 +70,8 @@ export const bancaService = {
     const professores = membros.map((m) => m.professorId);
     if (new Set(professores).size !== professores.length) throw new Error('Um professor não pode ocupar dois papéis na mesma banca.');
     await this.validarAgendamento(banca);
-    const criada = await crud.criar({ ...banca, salaId: usaSala(banca.modalidade) ? banca.salaId : null });
+    const { salaId: _sala, ...resto } = banca;
+    const criada = await crud.criar({ ...resto, ...comSala(banca) });
     for (const m of membros) {
       await membroBancaService.criar({ bancaId: criada.id, professorId: m.professorId, papel: m.papel, statusConvite: 'PENDENTE' });
     }
@@ -79,10 +83,12 @@ export const bancaService = {
 
   async reagendar(banca: Banca, dados: AgendamentoBanca): Promise<Banca> {
     await this.validarAgendamento(dados, banca.id);
-    return crud.atualizar(banca.id, {
-      ...dados,
-      salaId: usaSala(dados.modalidade) ? dados.salaId : null,
-      status: 'REAGENDADA',
+    // PUT, porque o PATCH não remove sala ou link que deixaram de valer.
+    const { salaId: _sala, linkRemoto: _link, ...base } = banca;
+    const { salaId: _nova, ...agendamento } = dados;
+    return request<Banca>(`/bancas/${banca.id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ ...base, ...agendamento, ...comSala(dados), status: 'REAGENDADA' }),
     });
   },
 

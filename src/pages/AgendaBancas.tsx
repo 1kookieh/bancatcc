@@ -89,7 +89,7 @@ export default function AgendaBancas() {
           dataHoraInicio: `${form.dataHora}:00`,
           duracaoMinutos: Number(form.duracao),
           modalidade: form.modalidade,
-          salaId: form.salaId ? Number(form.salaId) : null,
+          ...(form.salaId ? { salaId: Number(form.salaId) } : {}),
           linkRemoto: usaLink(form.modalidade) ? form.link : undefined,
         }),
       'Banca reagendada.',

@@ -26,14 +26,23 @@ export const professorService = {
       perfil: 'PROFESSOR',
       criadoEm: agoraIso(),
     });
-    return crud.criar({ ...dados, usuarioId: usuario.id });
+    try {
+      return await crud.criar({ ...dados, usuarioId: usuario.id });
+    } catch (erro) {
+      await usuarioService.excluir(usuario.id);
+      throw erro;
+    }
   },
-  async atualizarComUsuario(professor: Professor, acesso: DadosAcesso, dados: Partial<Professor>) {
+  async atualizarComUsuario(professor: Professor, acesso: DadosAcesso, dados: Omit<NovoProfessor, 'usuarioId'>) {
     await usuarioService.atualizar(professor.usuarioId, {
       ...acesso,
       email: acesso.email.trim().toLowerCase(),
     });
-    return crud.atualizar(professor.id, dados);
+    // PUT, porque o PATCH não remove a instituição de origem quando o professor deixa de ser externo.
+    return request<Professor>(`/professores/${professor.id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ id: professor.id, usuarioId: professor.usuarioId, ...dados }),
+    });
   },
   async excluir(professor: Professor): Promise<void> {
     const vinculado =

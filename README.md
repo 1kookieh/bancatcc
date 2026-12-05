@@ -46,10 +46,12 @@ O fluxo para testar do zero:
 
 1. A coordenadora entra e cadastra o período letivo, a turma (vinculada a um curso e a um período) e as salas. Cursos novos também são cadastrados por ela.
 2. Alunos e professores criam a conta em "Criar conta de aluno ou professor", na tela de login. O aluno escolhe a turma e já pode entrar. O professor fica inativo até a coordenadora liberar o acesso no botão "Ativar" da tela Professores.
-3. A coordenadora também pode cadastrar professores direto, em Professores, e desativar alunos em Alunos.
+3. A coordenadora também pode cadastrar professores direto, em Professores, e ativar ou desativar alunos em Alunos. Os alunos só entram pelo cadastro da tela de login.
 4. A partir daí vale o fluxo do TCC: o aluno cadastra o trabalho e envia o PDF, o orientador aprova, o aluno solicita a banca, a coordenadora confirma e os membros avaliam.
 
-Só existe um coordenador. O cadastro pela tela de login aceita apenas aluno e professor, e o serviço de usuários recusa a criação de um segundo coordenador.
+Só existe um coordenador. O cadastro pela tela de login aceita apenas aluno e professor, e a aplicação recusa a criação de um segundo coordenador. A regra fica no serviço de usuários; o JSON Server sozinho não oferece essa garantia.
+
+O enunciado pede um `db.json` com dados de teste. Por pedido do professor, o `db.json` começa enxuto e os dados de teste ficam no `db.exemplo.json`.
 
 Para ver o sistema já com dados (alunos, professores, TCCs e bancas), use `npm run api:exemplo` no lugar de `npm run api`. Ele sobe a API sobre o `db.exemplo.json`. Todos os usuários do exemplo têm a senha `123`.
 
@@ -59,6 +61,11 @@ Para ver o sistema já com dados (alunos, professores, TCCs e bancas), use `npm 
 | Professor | carlos@univ.edu.br, marina@univ.edu.br, roberto@univ.edu.br, paula@univ.edu.br |
 | Professor externo | fernando@externa.edu.br |
 | Coordenador | helena@univ.edu.br |
+
+## Decisões
+
+- Campos de chave estrangeira opcionais, como `salaId` de uma banca remota, não são gravados como `null`. O JSON Server 0.17 apaga documentos com chave nula a cada exclusão, então o campo simplesmente não existe. Por isso o reagendamento e a edição do TCC usam PUT, que também remove o que deixou de valer.
+- O código da turma é único no sistema inteiro.
 
 ## Estrutura de pastas
 

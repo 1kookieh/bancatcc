@@ -18,10 +18,6 @@ export const alunoService = {
     const lista = await crud.listar({ usuarioId });
     return lista[0];
   },
-  async matriculaEmUso(matricula: string): Promise<boolean> {
-    const lista = await crud.listar({ matricula: matricula.trim() });
-    return lista.length > 0;
-  },
   async criarComUsuario(acesso: DadosAcessoAluno, dados: Omit<NovoAluno, 'usuarioId'>) {
     const usuario = await usuarioService.criar({
       ...acesso,
@@ -30,6 +26,11 @@ export const alunoService = {
       ativo: true,
       criadoEm: agoraIso(),
     });
-    return crud.criar({ ...dados, usuarioId: usuario.id });
+    try {
+      return await crud.criar({ ...dados, usuarioId: usuario.id });
+    } catch (erro) {
+      await usuarioService.excluir(usuario.id);
+      throw erro;
+    }
   },
 };

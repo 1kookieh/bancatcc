@@ -120,11 +120,11 @@ function FormularioTcc({ dados, alunoId, feedback, onFeedback, onSalvo }: Formul
         resumo: form.resumo.trim(),
         palavrasChave: form.palavrasChave.trim(),
         orientadorId: Number(form.orientadorId),
-        coorientadorId: form.coorientadorId ? Number(form.coorientadorId) : null,
+        ...(form.coorientadorId ? { coorientadorId: Number(form.coorientadorId) } : {}),
         periodoId: Number(form.periodoId),
       };
       if (tcc) {
-        await tccService.atualizar(tcc.id, campos);
+        await tccService.substituir(tcc, campos);
         onFeedback({ tipo: 'success', texto: 'Dados do TCC atualizados.' });
       } else {
         await tccService.criar({ ...campos, alunoId, status: 'EM_ANDAMENTO', criadoEm: agoraIso() });

@@ -5,7 +5,7 @@ export type ResultadoBanca = 'APROVADO' | 'APROVADO_COM_RESSALVAS' | 'REPROVADO'
 export interface Banca {
   id: number;
   tccId: number;
-  salaId: number | null;
+  salaId?: number; // omitido quando a banca é remota
   arquivoAvaliadoId: number;
   dataHoraInicio: string;
   duracaoMinutos: number;

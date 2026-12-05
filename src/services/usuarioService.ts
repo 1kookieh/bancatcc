@@ -16,7 +16,9 @@ export const usuarioService = {
   async atualizar(id: number, dados: Partial<Usuario>): Promise<Usuario> {
     if (dados.perfil === 'COORDENADOR') {
       const atual = await crud.buscarPorId(id);
-      if (atual.perfil !== 'COORDENADOR') throw new Error(ERRO_COORDENADOR);
+      if (atual.perfil !== 'COORDENADOR' && (await existemRegistros('usuarios', { perfil: 'COORDENADOR' }))) {
+        throw new Error(ERRO_COORDENADOR);
+      }
     }
     return crud.atualizar(id, dados);
   },

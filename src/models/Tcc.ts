@@ -11,7 +11,7 @@ export interface Tcc {
   id: number;
   alunoId: number;
   orientadorId: number;
-  coorientadorId?: number | null;
+  coorientadorId?: number;
   periodoId: number;
   titulo: string;
   resumo: string;

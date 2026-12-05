@@ -9,6 +9,9 @@ export const periodoService = {
     if (await existemRegistros('tccs', { periodoId: id })) {
       throw new Error('Não é possível excluir: existem TCCs neste período letivo.');
     }
+    if (await existemRegistros('turmas', { periodoId: id })) {
+      throw new Error('Não é possível excluir: existem turmas neste período letivo.');
+    }
     await crud.excluir(id);
   },
 };

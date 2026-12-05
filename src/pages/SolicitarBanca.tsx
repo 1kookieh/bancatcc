@@ -116,7 +116,7 @@ export default function SolicitarBanca() {
       await bancaService.solicitar({
         banca: {
           tccId: tcc.id,
-          salaId: usaSala(form.modalidade) ? Number(form.salaId) : null,
+          ...(usaSala(form.modalidade) ? { salaId: Number(form.salaId) } : {}),
           arquivoAvaliadoId: arquivoId,
           dataHoraInicio: `${form.dataHora}:00`,
           duracaoMinutos: Number(form.duracaoMinutos),
