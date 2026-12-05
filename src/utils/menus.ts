@@ -21,7 +21,10 @@ export const MENUS: Record<PerfilUsuario, ItemMenu[]> = {
   ],
   COORDENADOR: [
     { to: '/bancas', label: 'Agenda de bancas' },
+    { to: '/cursos', label: 'Cursos' },
+    { to: '/turmas', label: 'Turmas' },
     { to: '/professores', label: 'Professores' },
+    { to: '/alunos', label: 'Alunos' },
     { to: '/salas', label: 'Salas' },
     { to: '/periodos', label: 'Períodos letivos' },
     { to: '/professor/avaliacoes', label: 'Avaliações' },

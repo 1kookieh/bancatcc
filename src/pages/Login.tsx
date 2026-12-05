@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import Alert from '../components/Alert';
 import Button from '../components/Button';
 import Card from '../components/Card';
@@ -76,6 +76,7 @@ export default function Login() {
                 {enviando ? 'Entrando...' : 'Entrar'}
               </Button>
             </form>
+            <p className="text-center mt-3 mb-0 small">Primeiro acesso? <Link to="/cadastro">Criar conta de aluno ou professor</Link></p>
           </Card>
         </div>
       </div>

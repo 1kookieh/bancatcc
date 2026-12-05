@@ -3,9 +3,12 @@ import RotaProtegida from './components/RotaProtegida';
 import { useAuth } from './hooks/useAuth';
 import LayoutPrincipal from './layouts/LayoutPrincipal';
 import AgendaBancas from './pages/AgendaBancas';
+import Alunos from './pages/Alunos';
 import AprovacaoPdf from './pages/AprovacaoPdf';
 import AvaliacaoBanca from './pages/AvaliacaoBanca';
+import Cadastro from './pages/Cadastro';
 import CadastroTcc from './pages/CadastroTcc';
+import Cursos from './pages/Cursos';
 import EnvioPdf from './pages/EnvioPdf';
 import Login from './pages/Login';
 import MinhasAvaliacoes from './pages/MinhasAvaliacoes';
@@ -13,6 +16,7 @@ import Periodos from './pages/Periodos';
 import Professores from './pages/Professores';
 import Salas from './pages/Salas';
 import SolicitarBanca from './pages/SolicitarBanca';
+import Turmas from './pages/Turmas';
 import { ROTA_INICIAL } from './utils/menus';
 
 function Inicio() {
@@ -24,6 +28,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/cadastro" element={<Cadastro />} />
       <Route element={<LayoutPrincipal />}>
         <Route path="/" element={<Inicio />} />
         <Route element={<RotaProtegida perfis={['ALUNO']} />}>
@@ -39,6 +44,9 @@ export default function App() {
           <Route path="/professor/avaliacoes/:membroId" element={<AvaliacaoBanca />} />
         </Route>
         <Route element={<RotaProtegida perfis={['COORDENADOR']} />}>
+          <Route path="/cursos" element={<Cursos />} />
+          <Route path="/turmas" element={<Turmas />} />
+          <Route path="/alunos" element={<Alunos />} />
           <Route path="/salas" element={<Salas />} />
           <Route path="/periodos" element={<Periodos />} />
           <Route path="/professores" element={<Professores />} />

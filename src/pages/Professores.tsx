@@ -109,6 +109,19 @@ export default function Professores() {
     }
   }
 
+  async function ativar(p: ProfessorDetalhado) {
+    setProcessando(true);
+    try {
+      await usuarioService.atualizar(p.usuarioId, { ativo: true });
+      setFeedback({ tipo: 'success', texto: `Acesso de ${p.usuario.nome} liberado.` });
+      recarregar();
+    } catch (err) {
+      setFeedback({ tipo: 'danger', texto: mensagemDeErro(err) });
+    } finally {
+      setProcessando(false);
+    }
+  }
+
   async function excluir() {
     if (!excluindo) return;
     setProcessando(true);
@@ -153,6 +166,7 @@ export default function Professores() {
           ]}
           renderActions={(p) => (
             <div className="d-flex gap-1 justify-content-end">
+              {!p.usuario.ativo && <Button size="sm" variant="outline-success" disabled={processando} onClick={() => void ativar(p)}>Ativar</Button>}
               <Button size="sm" variant="outline-primary" onClick={() => abrir(p)}>Editar</Button>
               <Button size="sm" variant="outline-danger" onClick={() => setExcluindo(p)}>Excluir</Button>
             </div>

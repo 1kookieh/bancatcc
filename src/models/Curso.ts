@@ -5,3 +5,4 @@ export interface Curso {
   coordenadorId: number;
 }
 
+export type NovoCurso = Omit<Curso, 'id'>;
