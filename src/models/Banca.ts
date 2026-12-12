@@ -44,3 +44,17 @@ export function temSobreposicao(
   const bFim = bIni + duracaoB * 60000;
   return aIni < bFim && bIni < aFim;
 }
+
+export function idsEmConflitoDeSala(bancas: Pick<Banca, 'id' | 'salaId' | 'status' | 'dataHoraInicio' | 'duracaoMinutos'>[]): Set<number> {
+  const ativas = bancas.filter((b) => b.salaId && STATUS_BANCA_ATIVOS.includes(b.status));
+  const ids = new Set<number>();
+  ativas.forEach((a, i) =>
+    ativas.slice(i + 1).forEach((b) => {
+      if (a.salaId === b.salaId && temSobreposicao(a.dataHoraInicio, a.duracaoMinutos, b.dataHoraInicio, b.duracaoMinutos)) {
+        ids.add(a.id);
+        ids.add(b.id);
+      }
+    }),
+  );
+  return ids;
+}

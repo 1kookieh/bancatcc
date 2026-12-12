@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 export interface ItemMenu {
   to: string;
   label: string;
+  icone: string;
 }
 
 interface SidebarProps {
@@ -13,21 +14,22 @@ interface SidebarProps {
 
 export default function Sidebar({ itens, aberto, onNavegar }: SidebarProps) {
   return (
-    <aside className={`sidebar bg-white border-end p-3 ${aberto ? '' : 'd-none'} d-md-block`}>
-      <ul className="nav nav-pills flex-column gap-1">
+    <aside className={`sidebar ${aberto ? '' : 'd-none'} d-md-flex`}>
+      <div className="marca">
+        <i className="bi bi-mortarboard-fill" />
+        BancaTCC
+      </div>
+      <ul className="nav flex-column gap-1">
         {itens.map((item) => (
           <li className="nav-item" key={item.to + item.label}>
-            <NavLink
-              to={item.to}
-              end
-              onClick={onNavegar}
-              className={({ isActive }) => `nav-link ${isActive ? 'active' : 'text-dark'}`}
-            >
+            <NavLink to={item.to} end onClick={onNavegar} className="nav-link">
+              <i className={`bi ${item.icone}`} />
               {item.label}
             </NavLink>
           </li>
         ))}
       </ul>
+      <div className="versao">v1.0</div>
     </aside>
   );
 }

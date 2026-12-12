@@ -10,6 +10,9 @@ import Cadastro from './pages/Cadastro';
 import CadastroTcc from './pages/CadastroTcc';
 import Cursos from './pages/Cursos';
 import EnvioPdf from './pages/EnvioPdf';
+import Disponibilidade from './pages/Disponibilidade';
+import Inicio from './pages/Inicio';
+import Notificacoes from './pages/Notificacoes';
 import Login from './pages/Login';
 import MinhasAvaliacoes from './pages/MinhasAvaliacoes';
 import Periodos from './pages/Periodos';
@@ -19,7 +22,7 @@ import SolicitarBanca from './pages/SolicitarBanca';
 import Turmas from './pages/Turmas';
 import { ROTA_INICIAL } from './utils/menus';
 
-function Inicio() {
+function Redireciona() {
   const { sessao } = useAuth();
   return <Navigate to={sessao ? ROTA_INICIAL[sessao.usuario.perfil] : '/login'} replace />;
 }
@@ -31,6 +34,9 @@ export default function App() {
       <Route path="/cadastro" element={<Cadastro />} />
       <Route element={<LayoutPrincipal />}>
         <Route path="/" element={<Inicio />} />
+        <Route element={<RotaProtegida />}>
+          <Route path="/notificacoes" element={<Notificacoes />} />
+        </Route>
         <Route element={<RotaProtegida perfis={['ALUNO']} />}>
           <Route path="/aluno/tcc" element={<CadastroTcc />} />
           <Route path="/aluno/pdf" element={<EnvioPdf />} />
@@ -38,6 +44,7 @@ export default function App() {
         </Route>
         <Route element={<RotaProtegida perfis={['PROFESSOR']} />}>
           <Route path="/professor/orientacoes" element={<AprovacaoPdf />} />
+          <Route path="/professor/disponibilidade" element={<Disponibilidade />} />
         </Route>
         <Route element={<RotaProtegida perfis={['PROFESSOR', 'COORDENADOR']} />}>
           <Route path="/professor/avaliacoes" element={<MinhasAvaliacoes />} />
@@ -55,7 +62,7 @@ export default function App() {
           <Route path="/bancas" element={<AgendaBancas />} />
         </Route>
       </Route>
-      <Route path="*" element={<Inicio />} />
+      <Route path="*" element={<Redireciona />} />
     </Routes>
   );
 }

@@ -22,9 +22,11 @@ export default function Select({ label, name, value, onChange, options, placehol
   const id = useId();
   return (
     <div className="mb-3">
-      <label htmlFor={id} className="form-label">
-        {label}
-      </label>
+      {label && (
+        <label htmlFor={id} className="form-label">
+          {label}
+        </label>
+      )}
       <select
         id={id}
         name={name}

@@ -1,9 +1,28 @@
 import type { ResultadoBanca } from './Banca';
 
+export interface CriteriosAvaliacao {
+  texto: number;
+  metodologia: number;
+  apresentacao: number;
+  arguicao: number;
+}
+
+export const CRITERIOS: { chave: keyof CriteriosAvaliacao; rotulo: string; maximo: number }[] = [
+  { chave: 'texto', rotulo: 'Texto e fundamentação', maximo: 3 },
+  { chave: 'metodologia', rotulo: 'Metodologia e resultados', maximo: 4 },
+  { chave: 'apresentacao', rotulo: 'Apresentação oral', maximo: 2 },
+  { chave: 'arguicao', rotulo: 'Arguição', maximo: 1 },
+];
+
+export function somarCriterios(c: CriteriosAvaliacao): number {
+  return Math.round((c.texto + c.metodologia + c.apresentacao + c.arguicao) * 100) / 100;
+}
+
 export interface Avaliacao {
   id: number;
   membroBancaId: number;
   nota: number;
+  criterios?: CriteriosAvaliacao;
   parecer: string;
   exigeCorrecoes: boolean;
   registradaEm: string;

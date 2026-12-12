@@ -1,12 +1,11 @@
-import { useState } from 'react';
-import type { ChangeEvent, FormEvent } from 'react';
+import { useRef, useState } from 'react';
+import type { ChangeEvent, DragEvent, FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import Alert from '../components/Alert';
 import type { Feedback } from '../components/Alert';
 import Badge from '../components/Badge';
 import Button from '../components/Button';
 import Card from '../components/Card';
-import FileInput from '../components/FileInput';
 import Select from '../components/Select';
 import Spinner from '../components/Spinner';
 import Table from '../components/Table';
@@ -14,14 +13,25 @@ import TextArea from '../components/TextArea';
 import { useAuth } from '../hooks/useAuth';
 import { useCarregar } from '../hooks/useCarregar';
 import { ROTULO_TIPO_ARQUIVO, formatarTamanho, validarPdf } from '../models/ArquivoTcc';
-import type { TipoArquivo } from '../models/ArquivoTcc';
+import type { ArquivoTcc, TipoArquivo } from '../models/ArquivoTcc';
 import { tiposEnvioPermitidos } from '../models/RegrasEnvio';
 import { mensagemDeErro } from '../services/api';
+import { armazenamento } from '../services/armazenamento';
 import { arquivoService } from '../services/arquivoService';
 import { periodoService } from '../services/periodoService';
 import { tccService } from '../services/tccService';
 import { formatarData, formatarDataHora, paraDataIso } from '../utils/datas';
-import { rotulo, varianteDoStatus } from '../utils/status';
+import { varianteDoStatus } from '../utils/status';
+
+const DESCRICAO_TIPO: Record<TipoArquivo, string> = {
+  PRE_BANCA: 'PRE_BANCA — versão para a banca',
+  VERSAO_CORRIGIDA: 'VERSAO_CORRIGIDA — correções pedidas pela banca',
+  VERSAO_FINAL: 'VERSAO_FINAL — versão para publicação',
+};
+
+function resumirHash(hash: string): string {
+  return `${hash.slice(0, 4)}…${hash.slice(-4)}`;
+}
 
 export default function EnvioPdf() {
   const { sessao } = useAuth();
@@ -41,7 +51,9 @@ export default function EnvioPdf() {
   const [observacao, setObservacao] = useState('');
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [enviando, setEnviando] = useState(false);
-  const [campoArquivo, setCampoArquivo] = useState(0);
+  const [progresso, setProgresso] = useState(0);
+  const [arrastando, setArrastando] = useState(false);
+  const campo = useRef<HTMLInputElement>(null);
   const [hoje] = useState(() => paraDataIso(new Date()));
 
   if (carregando) return <Spinner />;
@@ -59,11 +71,18 @@ export default function EnvioPdf() {
   const tipo = (permitidos.find((t) => t === tipoEscolhido) ?? permitidos[0]) as TipoArquivo | undefined;
   const prazo = tipo === 'PRE_BANCA' ? periodo.prazoEnvioPreBanca : periodo.prazoEnvioVersaoFinal;
   const prazoVencido = tipo !== undefined && hoje > prazo;
+  const avaliado = arquivos.find((a) => a.tipo === 'PRE_BANCA' && a.status === 'APROVADO_ORIENTADOR');
 
-  function aoEscolherArquivo(e: ChangeEvent<HTMLInputElement>) {
-    const escolhido = e.target.files?.[0] ?? null;
+  function escolher(escolhido: File | null) {
     setArquivo(escolhido);
+    setProgresso(0);
     setErroArquivo(escolhido ? (validarPdf(escolhido) ?? '') : '');
+  }
+
+  function aoSoltar(e: DragEvent<HTMLDivElement>) {
+    e.preventDefault();
+    setArrastando(false);
+    escolher(e.dataTransfer.files?.[0] ?? null);
   }
 
   async function aoEnviar(e: FormEvent<HTMLFormElement>) {
@@ -81,11 +100,11 @@ export default function EnvioPdf() {
         arquivo,
         tipo,
         observacao: observacao.trim() || undefined,
+        aoProgredir: setProgresso,
       });
       setFeedback({ tipo: 'success', texto: 'PDF enviado. O orientador foi notificado.' });
       setArquivo(null);
       setObservacao('');
-      setCampoArquivo((n) => n + 1);
       recarregar();
     } catch (err) {
       setFeedback({ tipo: 'danger', texto: mensagemDeErro(err) });
@@ -94,10 +113,18 @@ export default function EnvioPdf() {
     }
   }
 
+  async function baixar(a: ArquivoTcc) {
+    try {
+      await armazenamento.baixar(a.caminhoStorage, a.nomeOriginal);
+    } catch (err) {
+      setFeedback({ tipo: 'warning', texto: mensagemDeErro(err) });
+    }
+  }
+
   return (
     <>
-      <h1 className="h4 mb-1">Enviar PDF</h1>
-      <p className="text-muted">{tcc.titulo}</p>
+      <h1 className="h4 mb-1">Envio do arquivo do TCC</h1>
+      <p className="texto-suave">{tcc.titulo}</p>
       {feedback && (
         <Alert variant={feedback.tipo} onClose={() => setFeedback(null)}>
           {feedback.texto}
@@ -105,7 +132,7 @@ export default function EnvioPdf() {
       )}
       <div className="row g-3">
         <div className="col-lg-5">
-          <Card title="Nova versão">
+          <Card>
             {permitidos.length === 0 ? (
               <Alert variant="info">
                 {arquivos.some((a) => a.status === 'PENDENTE')
@@ -114,34 +141,61 @@ export default function EnvioPdf() {
               </Alert>
             ) : (
               <form onSubmit={aoEnviar} noValidate>
-                {prazoVencido && (
-                  <Alert variant="danger">O prazo de envio terminou em {formatarData(prazo)}.</Alert>
-                )}
+                {prazoVencido && <Alert variant="danger">O prazo de envio terminou em {formatarData(prazo)}.</Alert>}
                 <Select
-                  label="Tipo de arquivo"
+                  label="Tipo de envio"
                   name="tipo"
                   value={tipo ?? ''}
                   onChange={(e: ChangeEvent<HTMLSelectElement>) => setTipoEscolhido(e.target.value)}
-                  options={permitidos.map((t) => ({ value: t, label: ROTULO_TIPO_ARQUIVO[t] }))}
+                  options={permitidos.map((t) => ({ value: t, label: DESCRICAO_TIPO[t] }))}
                   ajuda={`Prazo: ${formatarData(prazo)}`}
                 />
-                <FileInput
-                  key={campoArquivo}
-                  label="Arquivo PDF"
-                  accept="application/pdf"
-                  onChange={aoEscolherArquivo}
-                  error={erroArquivo}
-                  ajuda="Somente PDF, com até 20 MB."
-                />
+                <div
+                  className={`dropzone mb-3 ${arrastando ? 'sobre' : ''} ${erroArquivo ? 'erro' : ''}`}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => campo.current?.click()}
+                  onKeyDown={(e) => e.key === 'Enter' && campo.current?.click()}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setArrastando(true);
+                  }}
+                  onDragLeave={() => setArrastando(false)}
+                  onDrop={aoSoltar}
+                >
+                  <i className="bi bi-cloud-arrow-up fs-2 text-primary" />
+                  <div className="fw-semibold">Arraste o PDF aqui</div>
+                  <div className="small texto-suave">ou clique para selecionar · somente .pdf · máx. 20 MB</div>
+                  <input
+                    ref={campo}
+                    type="file"
+                    accept="application/pdf"
+                    hidden
+                    onChange={(e: ChangeEvent<HTMLInputElement>) => escolher(e.target.files?.[0] ?? null)}
+                  />
+                </div>
+                {erroArquivo && <div className="text-danger small mb-3">{erroArquivo}</div>}
+                {arquivo && !erroArquivo && (
+                  <div className="border rounded p-2 mb-3 d-flex align-items-center gap-2">
+                    <i className="bi bi-file-earmark-pdf-fill text-danger fs-4" />
+                    <div className="flex-grow-1">
+                      <div className="small fw-semibold">{arquivo.name}</div>
+                      <div className="progress" style={{ height: 6 }}>
+                        <div className="progress-bar" style={{ width: `${progresso}%` }} />
+                      </div>
+                    </div>
+                    <span className="small texto-suave">{enviando || progresso > 0 ? `${progresso}%` : formatarTamanho(arquivo.size)}</span>
+                  </div>
+                )}
                 <TextArea
-                  label="Observação (opcional)"
+                  label="Observação para o orientador"
                   name="observacao"
                   value={observacao}
                   onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setObservacao(e.target.value)}
                   rows={3}
                 />
-                <Button type="submit" disabled={enviando || prazoVencido || !!erroArquivo}>
-                  {enviando ? 'Enviando...' : 'Enviar PDF'}
+                <Button type="submit" className="w-100" disabled={enviando || prazoVencido || !!erroArquivo}>
+                  {enviando ? 'Enviando...' : 'Enviar arquivo'}
                 </Button>
               </form>
             )}
@@ -155,15 +209,30 @@ export default function EnvioPdf() {
               columns={[
                 { titulo: 'Versão', render: (a) => `v${a.versao}` },
                 { titulo: 'Tipo', render: (a) => ROTULO_TIPO_ARQUIVO[a.tipo] },
-                { titulo: 'Arquivo', render: (a) => `${a.nomeOriginal} (${formatarTamanho(a.tamanhoBytes)})` },
                 { titulo: 'Enviado em', render: (a) => formatarDataHora(a.enviadoEm) },
+                { titulo: 'Tamanho', render: (a) => formatarTamanho(a.tamanhoBytes) },
                 {
                   titulo: 'Status',
-                  render: (a) => <Badge variant={varianteDoStatus(a.status)}>{rotulo(a.status)}</Badge>,
+                  render: (a) => (
+                    <>
+                      <Badge variant={varianteDoStatus(a.status)}>{a.status}</Badge>
+                      {a.observacao && a.status !== 'PENDENTE' && <div className="small texto-suave mt-1">{a.observacao}</div>}
+                    </>
+                  ),
                 },
-                { titulo: 'Parecer do orientador', render: (a) => a.observacao && a.status !== 'PENDENTE' ? a.observacao : '-' },
               ]}
+              renderActions={(a) => (
+                <Button size="sm" variant="outline-secondary" aria-label={`Baixar versão ${a.versao}`} onClick={() => baixar(a)}>
+                  <i className="bi bi-download" />
+                </Button>
+              )}
             />
+            {avaliado && (
+              <div className="bg-light rounded p-2 small mt-3">
+                <i className="bi bi-shield-check me-2" />
+                Hash SHA-256 da v{avaliado.versao}: {resumirHash(avaliado.hashSha256)}. Este é o arquivo que será avaliado pela banca.
+              </div>
+            )}
           </Card>
         </div>
       </div>

@@ -12,6 +12,7 @@ interface TableProps<T extends { id: number }> {
   renderActions?: (linha: T) => ReactNode;
   vazio?: string;
   variant?: string;
+  classeLinha?: (linha: T) => string;
 }
 
 export default function Table<T extends { id: number }>({
@@ -20,12 +21,13 @@ export default function Table<T extends { id: number }>({
   renderActions,
   vazio = 'Nenhum registro encontrado.',
   variant,
+  classeLinha,
 }: TableProps<T>) {
   const variante = variant ? `table-${variant}` : '';
   return (
     <div className="table-responsive">
       <table className={`table table-hover align-middle mb-0 ${variante}`.trim()}>
-        <thead className="table-light">
+        <thead>
           <tr>
             {columns.map((c, i) => (
               <th key={`${i}-${c.titulo}`} scope="col" className={c.className}>
@@ -44,7 +46,7 @@ export default function Table<T extends { id: number }>({
             </tr>
           )}
           {data.map((linha) => (
-            <tr key={linha.id}>
+            <tr key={linha.id} className={classeLinha?.(linha)}>
               {columns.map((c, i) => (
                 <td key={`${i}-${c.titulo}`} className={c.className}>
                   {c.render(linha)}

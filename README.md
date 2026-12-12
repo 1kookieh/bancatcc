@@ -64,7 +64,7 @@ Para ver o sistema já com dados (alunos, professores, TCCs e bancas), use `npm 
 
 ## Decisões
 
-- Campos de chave estrangeira opcionais, como `salaId` de uma banca remota, não são gravados como `null`. O JSON Server 0.17 apaga documentos com chave nula a cada exclusão, então o campo simplesmente não existe. Por isso o reagendamento e a edição do TCC usam PUT, que também remove o que deixou de valer.
+- Campos de chave estrangeira opcionais, como `salaId` de uma banca remota, não são gravados como `null`. No JSON Server 0.17, uma chave estrangeira nula faz a exclusão de qualquer outro registro falhar com TypeError, então o campo simplesmente não existe. Por isso o reagendamento e a edição do TCC usam PUT, que também remove o que deixou de valer.
 - O código da turma é único no sistema inteiro.
 
 ## Estrutura de pastas
@@ -81,7 +81,7 @@ bancatcc/
     ├── services/      acesso à API, sem fetch direto nas páginas
     ├── context/       contexto de autenticação
     ├── hooks/         useAuth e useCarregar
-    ├── layouts/       layout com navbar e menu lateral
+    ├── layouts/       layout com menu lateral e barra superior
     └── utils/         datas, rótulos de status e menus por perfil
 ```
 
@@ -96,14 +96,18 @@ bancatcc/
 | RF03 | Manter períodos letivos | CRUD com a janela de agendamento e os prazos de envio. |
 | RF04 | Manter professores | CRUD com titulação e marcação de membro externo. Professores que se cadastram sozinhos são liberados pela coordenadora. |
 | RF05 | Cadastrar TCC | Título, resumo, palavras-chave, orientador e coorientador opcional. |
-| RF06 | Enviar PDF | Formulário que registra uma nova versão em `/arquivos`. |
+| RF06 | Enviar PDF | Área de arrastar e soltar com barra de progresso. Os metadados e o hash SHA-256 vão para `/arquivos`; o conteúdo fica no IndexedDB do navegador. |
 | RF07 | Validar arquivo | Aceita só PDF de até 20 MB e mostra a mensagem de erro. |
 | RF08 | Histórico de versões | Tabela com o status de cada versão. |
 | RF09 | Aprovar ou rejeitar PDF | O orientador decide. Aprovar a pré-banca muda o TCC para `APTO_BANCA`. |
-| RF10 | Solicitar banca | Membros, data e hora, modalidade e sala ou link, só para TCC `APTO_BANCA`. |
+| RF10 | Solicitar banca | Membros, grade de horários livres, modalidade e sala ou link, só para TCC `APTO_BANCA` e dentro da janela do período. |
 | RF11 | Verificar conflito de sala | Impede duas bancas na mesma sala em horários sobrepostos. |
-| RF12 | Agenda de bancas | Filtro por status e ações de confirmar, reagendar e cancelar. |
-| RF13 | Registrar avaliação | Nota de 0 a 10 e parecer de cada membro. |
+| RF12 | Agenda de bancas | Indicadores, busca, filtro por status, exportação em CSV, destaque de conflito de sala e ações de confirmar, reagendar e cancelar. |
+| RF13 | Registrar avaliação | Quatro critérios (texto 0–3, metodologia 0–4, apresentação 0–2, arguição 0–1) somam a nota de 0 a 10. O membro pode salvar rascunho antes de registrar. |
 | RF14 | Calcular resultado | Média dos titulares: abaixo de 6,0 é `REPROVADO`; com média igual ou maior e algum membro exigindo correções é `APROVADO_COM_RESSALVAS`; nos demais casos é `APROVADO`. |
+| RF15 | Disponibilidade do professor | O professor cadastra intervalos livres. Quem não cadastrou nenhum é considerado livre. A grade da solicitação só mostra horários em que todos os membros estão livres. |
+| RF16 | Ata | A agenda abre a ata da banca, com membros, notas e resultado, pronta para imprimir. |
+| RF17 | Notificações | Convite, agendamento, envio de arquivo e resultado geram notificações, com contador no sino e página própria. Os membros aceitam ou recusam o convite pela agenda. |
+| RF18 | Painel inicial | Aluno vê as etapas do TCC e os prazos; professor e coordenadora veem indicadores e próximas ações. |
 
-Os bônus RF15 a RF18 (disponibilidade do professor, ata, notificações e painel inicial) não foram implementados.
+Os PDFs do `db.exemplo.json` não têm conteúdo guardado, então o botão Abrir avisa isso nesses arquivos. Só os enviados pela tela ficam abríveis.
